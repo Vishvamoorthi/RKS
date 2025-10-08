@@ -494,12 +494,20 @@ Header
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(245, 87, 108, 0.4);
 }
+img{
+
+  width:120px;
+  height:150px;
+  
+}
 
 .product-image {
   font-size: 5rem;
   text-align: center;
   margin: 20px 0;
   transition: transform 0.3s ease;
+  background: linear-gradient(230deg, #1a1d29 0%, #4b5686 100%);
+  border-radius: 20px;
 }
 
 .product-card:hover .product-image {

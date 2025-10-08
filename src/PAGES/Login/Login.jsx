@@ -1,215 +1,149 @@
-import Nav from "../../COMPONENTS/Navbar/Nav";
-import Footer from "../../COMPONENTS/Footer/Footer";
-import React,{ useState } from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Login.css';
+import { API_URL } from '../../App';
 
-    export default function Login() {
-        
-      const [activeTab, setActiveTab] = useState('user'); // 'user' or 'admin'
-      const [userFormData, setUserFormData] = useState({
-        email: '',
-        password: '',
-        rememberMe: false
+
+export default function Login({ isOpen, onLoginSuccess }) {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({ email: '', password: '', role: 'user' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    setError('');
+  };
+
+  const handleRoleChange = (e) => {
+    setFormData(prev => ({ ...prev, role: e.target.value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      // Choose endpoint based on role
+      const endpoint = formData.role === 'admin' ? '/login/admin' : '/login/user';
+
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          ...(formData.role === 'admin' && { adminId: formData.email }) // for admin backend
+        }),
       });
-      let MainPage;
-      const [adminFormData, setAdminFormData] = useState({
-        adminId: '',
-        password: '',
-        secretKey: ''
-      });
-    
-      const handleUserInputChange = (e) => {
-        const { name, value, type, checked } = e.target;
-        setUserFormData(prev => ({
-          ...prev,
-          [name]: type === 'checkbox' ? checked : value
-        }));
-      };
-    
-      const handleAdminInputChange = (e) => {
-        const { name, value } = e.target;
-        setAdminFormData(prev => ({
-          ...prev,
-          [name]: value
-        }));
-      };
-    
-      const handleUserSubmit = (e) => {
-        e.preventDefault();
-        console.log('User Login:', userFormData);
-        // Add user login logic here
-        alert('User login submitted!');
-      };
-    
-      const handleAdminSubmit = (e) => {
-        e.preventDefault();
-        console.log('Admin Login:', adminFormData);
-        // Add admin login logic here
-        alert('Admin login submitted!');
-      };
-    
-    return(
-        <>
-        <Nav/>
-        <div className="login-container">
-          <div className="login-card">
-            {/* Header */}
-            <div className="login-header">
-              <h1 className="login-title">Welcome to SPONSOR</h1>
-              <p className="login-subtitle">Please sign in to your account</p>
-            </div>
-    
-            {/* Tab Switcher */}
-            <div className="login-tabs">
-              <button 
-                className={`login-tab ${activeTab === 'user' ? 'login-tab--active' : ''}`}
-                onClick={() => setActiveTab('user')}
-              >
-                <span className="tab-icon">👤</span>
-                User Login
-              </button>
-              <button 
-                className={`login-tab ${activeTab === 'admin' ? 'login-tab--active' : ''}`}
-                onClick={() => setActiveTab('admin')}
-              >
-                <span className="tab-icon">🔒</span>
-                Administrator
-              </button>
-            </div>
-    
-            {/* Forms Container */}
-            <div className="login-forms">
-              {/* User Login Form */}
-              <div className={`login-form-container ${activeTab === 'user' ? 'login-form-container--active' : ''}`}>
-                <form onSubmit={handleUserSubmit} className="login-form">
-                  <div className="form-group">
-                    <label htmlFor="user-email" className="form-label">Email Address</label>
-                    <input
-                      type="email"
-                      id="user-email"
-                      name="email"
-                      className="form-input"
-                      placeholder="Enter your email"
-                      value={userFormData.email}
-                      onChange={handleUserInputChange}
-                      required
-                    />
-                    <span className="input-icon">📧</span>
-                  </div>
-    
-                  <div className="form-group">
-                    <label htmlFor="user-password" className="form-label">Password</label>
-                    <input
-                      type="password"
-                      id="user-password"
-                      name="password"
-                      className="form-input"
-                      placeholder="Enter your password"
-                      value={userFormData.password}
-                      onChange={handleUserInputChange}
-                      required
-                    />
-                    <span className="input-icon">🔑</span>
-                  </div>
-    
-                  <div className="form-group form-group--checkbox">
-                    <label className="checkbox-label">
-                      <input
-                        type="checkbox"
-                        name="rememberMe"
-                        checked={userFormData.rememberMe}
-                        onChange={handleUserInputChange}
-                        className="checkbox-input"
-                      />
-                      <span className="checkbox-custom"></span>
-                      Remember me
-                    </label>
-                    <a href="/forgot-password" className="forgot-link">Forgot Password?</a>
-                  </div>
-    
-                  <button type="submit" value={MainPage} className="login-button login-button--user">
-                    Sign In as User
-                    <span className="button-icon">→</span>
-                  </button>
-    
-                  <div className="form-footer">
-                    <p>Don't have an account? <a href="/register" className="register-link">Sign up</a></p>
-                  </div>
-                </form>
-              </div>
-    
-              {/* Admin Login Form */}
-              <div className={`login-form-container ${activeTab === 'admin' ? 'login-form-container--active' : ''}`}>
-                <form onSubmit={handleAdminSubmit} className="login-form">
-                  <div className="admin-notice">
-                    <span className="notice-icon">⚠️</span>
-                    <p>Administrative access only. Unauthorized access is prohibited.</p>
-                  </div>
-    
-                  <div className="form-group">
-                    <label htmlFor="admin-id" className="form-label">Admin ID</label>
-                    <input
-                      type="text"
-                      id="admin-id"
-                      name="adminId"
-                      className="form-input"
-                      placeholder="Enter admin ID"
-                      value={adminFormData.adminId}
-                      onChange={handleAdminInputChange}
-                      required
-                    />
-                    <span className="input-icon">👨‍💼</span>
-                  </div>
-    
-                  <div className="form-group">
-                    <label htmlFor="admin-password" className="form-label">Password</label>
-                    <input
-                      type="password"
-                      id="admin-password"
-                      name="password"
-                      className="form-input"
-                      placeholder="Enter admin password"
-                      value={adminFormData.password}
-                      onChange={handleAdminInputChange}
-                      required
-                    />
-                    <span className="input-icon">🔐</span>
-                  </div>
-    
-                  <div className="form-group">
-                    <label htmlFor="admin-secret" className="form-label">Security Key</label>
-                    <input
-                      type="password"
-                      id="admin-secret"
-                      name="secretKey"
-                      className="form-input"
-                      placeholder="Enter security key"
-                      value={adminFormData.secretKey}
-                      onChange={handleAdminInputChange}
-                      required
-                    />
-                    <span className="input-icon">🗝️</span>
-                  </div>
-    
-                  <button type="submit" className="login-button login-button--admin">
-                    Admin Access
-                    <span className="button-icon">🚀</span>
-                  </button>
-    
-                  <div className="form-footer">
-                    <p className="admin-help">
-                      Need help? Contact <a href="Vishula:admin@sponsor.com" className="admin-contact">System Administrator</a>
-                    </p>
-                  </div>
-                </form>
-              </div>
-            </div>
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // Save token and email in localStorage
+        localStorage.setItem('token', data.token || data.access_token);
+        localStorage.setItem('email', formData.email);
+
+        onLoginSuccess(data.token || data.access_token);
+
+        // Navigate to respective pages
+        if (formData.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/');
+        }
+      } else {
+        setError(data.msg || data.message || 'Login failed. Please check your credentials.');
+      }
+    } catch (err) {
+      setError('Invalid email or password. Please sign up');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="login-modal-overlay">
+      <div className="login-container">
+        <div className="login-card">
+          <div className="login-header">
+            <h1 className="login-title">Welcome Back!</h1>
+            <p className="login-subtitle">Please sign in to continue</p>
+<div className="role-selector">
+  <input
+    type="radio"
+    name="role"
+    id="role-user"
+    value="user"
+    checked={formData.role === 'user'}
+    onChange={handleRoleChange}
+  />
+  <label htmlFor="role-user">User</label>
+  
+  <input
+    type="radio"
+    name="role"
+    id="role-admin"
+    value="admin"
+    checked={formData.role === 'admin'}
+    onChange={handleRoleChange}
+  />
+  <label htmlFor="role-admin">Admin</label>
+</div>                                                    
           </div>
+
+          {error && (
+            <div className="error-message">
+              <span className="error-icon">⚠️</span>
+              <p className="error-text">{error}</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="form-group">
+              <label htmlFor="email" className="form-label">Email / Admin ID</label>
+              <input
+                type="text"
+                id="email"
+                name="email"
+                className="form-input"
+                placeholder="Enter your email or admin ID"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="password" className="form-label">Password</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                className="form-input"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={handleInputChange}
+                required
+                disabled={loading}
+              />
+            </div>
+
+            <button
+              type="submit"
+              className={`login-button ${loading ? 'login-button--loading' : ''}`}
+              disabled={loading}
+            >
+              {loading ? 'Signing In...' : 'Sign In'}
+            </button>
+          </form>
         </div>
-
-        <Footer/>
-        </>
-    );
+      </div>
+    </div>
+  );
 }
-
-    

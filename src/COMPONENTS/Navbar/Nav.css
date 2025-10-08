@@ -17,6 +17,7 @@
   animation: fadeInUp 0.6s ease forwards;
   z-index: 100;
   gap: 20px;
+   background: linear-gradient(230deg, #1a1d29 0%, #4b5686 100%);/* Semi-transparent black */
 }
 
 @keyframes fadeInUp {

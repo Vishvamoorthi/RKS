@@ -18,7 +18,7 @@ export default function Nav() {
   return (
     <nav className="navbar">
       {/* Left: Gradient Title */}
-      <div className="gradient-title">SPONSER</div>
+      <div className="gradient-title">MOUSE</div>
 
       {/* Center: Search Box */}
       <div className="navbar-search">

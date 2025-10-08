@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
-import { API_URL } from '../../App';
+export const API_URL = 'http://127.0.0.1:5000';
 
 
 export default function Login({ isOpen, onLoginSuccess }) {

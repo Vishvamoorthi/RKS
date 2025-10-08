@@ -12,7 +12,7 @@ import Footer from './COMPONENTS/Footer/Footer.jsx';
 // Import Main CSS
 import './App.css';
 
-export const API_URL = 'http://localhost:5000/api';
+export const API_URL = 'http://127.0.0.1:5000';
 // A component to protect routes that require authentication
 const PrivateRoute = ({ user, role, children }) => {
   if (!user) {
